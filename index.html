@@ -115,7 +115,8 @@ details{margin:1rem 0}summary{cursor:pointer;color:var(--gold);font-weight:650}t
 <div class="grid">
 <div class="paper"><h3>Финальные письма</h3><ol id="final-letters"></ol></div>
 <div class="panel">
-<p>Откройте новый чат ГигаЧата. Вставьте свой промпт и четыре письма одним сообщением.</p>
+<label for="final-prompt">Промпт для финала</label><textarea id="final-prompt" rows="8" spellcheck="false"></textarea>
+<p>Скопируйте промпт и письма одним сообщением в новый чат ГигаЧата.</p>
 <div class="actions"><button class="primary" id="copy-final">Скопировать промпт и письма</button><a class="button" href="https://giga.chat/" target="_blank" rel="noopener">Открыть ГигаЧат</a></div>
 <p class="status" id="final-status" aria-live="polite"></p>
 <label for="reply">Ответ ГигаЧата на финальные письма</label><textarea id="reply" rows="4"></textarea>
@@ -195,6 +196,7 @@ function render() {
   $("reference").hidden = ![1,3,4].includes(state.stage);
   $("reference").open = false;
   $("prompt").value = state.prompt;
+  $("final-prompt").value = state.finalPrompt ?? state.prompt;
   $("practice-reply").value = state.practiceReply;
   $("reply").value = state.reply;
   renderSummary();
@@ -255,7 +257,7 @@ async function copyRound(letters, finalRound) {
   const status = $(finalRound ? "final-status" : "practice-status");
   const prompt = finalRound ? state.finalPrompt ?? state.prompt : state.prompt;
   if (!prompt.trim()) {
-    status.textContent = "Сначала напишите промпт на вкладке «Промпты».";
+    status.textContent = finalRound ? "Заполните поле «Промпт для финала»." : "Сначала напишите промпт на вкладке «Промпты».";
     return;
   }
   if (finalRound && state.finalPrompt === null) {
@@ -296,6 +298,7 @@ Object.entries(routes).forEach(([code, name]) => {
 listLetters("practice-letters", training);
 listLetters("final-letters", finals);
 $("prompt").oninput = () => { state.prompt = $("prompt").value; save(); };
+$("final-prompt").oninput = () => { state.finalPrompt = $("final-prompt").value; save(); };
 $("practice-reply").oninput = () => { state.practiceReply = $("practice-reply").value; save(); };
 $("reply").oninput = () => { state.reply = $("reply").value; save(); };
 $("show-key").onclick = () => {
