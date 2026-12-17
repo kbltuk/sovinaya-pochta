@@ -34,18 +34,18 @@ details{margin:1rem 0}summary{cursor:pointer;color:var(--gold);font-weight:650}t
 <p class="kicker">3–8 мин</p><h2>Сортируем сами</h2>
 <div class="grid">
 <div class="paper"><p id="warm-number" class="kicker"></p><p id="warm-letter" class="letter"></p></div>
-<div class="panel"><h3>Куда отправим?</h3><div id="choices" class="choices"></div><p id="warm-feedback" aria-live="polite"></p><div class="actions"><button id="reveal">Показать ответ</button><button id="warm-next">Следующее письмо</button></div></div>
+<div class="panel"><h3>Куда отправим?</h3><div id="choices" class="choices"></div><p id="warm-feedback" aria-live="polite"></p><div class="actions"><button id="warm-next">Следующее письмо</button></div></div>
 </div>
 </section>
 
 <section class="stage" id="learning" hidden>
 <p class="kicker">8–13 мин</p><h2>Как модель учится</h2>
 <div class="panel steps">
-<article><h3>Письма с метками</h3><p>Сотрудники отмечают правильный отдел для каждого старого письма. Найденная перчатка получает метку <code>LOST_FOUND</code>.</p></article>
+<article><h3>Письма с метками</h3><p>Сотрудники отмечают правильный отдел для каждого старого письма.</p></article>
 <article><h3>Обучение</h3><p>Модель предсказывает метки. По ошибкам её внутренние настройки корректируются на множестве примеров.</p></article>
 <article><h3>Проверка</h3><p>Модели дают письма, которых она раньше не видела, и сверяют её ответы с правильными.</p></article>
 </div>
-<div class="paper"><p class="letter">Во всех обучающих письмах про опасность было написано «Нужна помощь!». Какого примера не хватает, чтобы модель распознала опасность в сообщении «Из теплицы идёт дым»?</p></div>
+
 <p>В игре команды дают уже обученному ГигаЧату промпт с правилами почты и форматом ответа.</p>
 </section>
 
@@ -72,11 +72,9 @@ details{margin:1rem 0}summary{cursor:pointer;color:var(--gold);font-weight:650}t
 <p>Откройте новый чат ГигаЧата. Вставьте промпт команды и четыре письма одним сообщением.</p>
 <div class="actions"><button class="primary" id="copy-final">Скопировать промпт и письма</button><a class="button" href="https://giga.chat/" target="_blank" rel="noopener">Открыть ГигаЧат</a></div>
 <p class="status" id="final-status" aria-live="polite"></p>
-<label for="reply">Ответ команды для проверки</label><textarea id="reply" rows="4" placeholder="1 — SCHEDULE"></textarea>
-<button id="grade">Проверить ответ</button>
-<p class="status" id="result" aria-live="polite"></p></div>
+<label for="reply">Ответ команды для проверки</label><textarea id="reply" rows="4"></textarea>
+<p>Покажите результат преподавателю.</p></div>
 </div>
-<details id="score-details"><summary>Табло и ключ для ведущей</summary><div class="panel"><div id="scores"></div><p>По 1 баллу за верный маршрут и 1 балл за четыре строки в формате <code>номер — код</code>.</p><ol id="key"></ol></div></details>
 <div class="panel" id="fallback-copy" hidden><label for="manual-copy">Текст для копирования</label><textarea id="manual-copy" rows="6" readonly></textarea></div>
 </div>
 </section>
@@ -84,11 +82,9 @@ details{margin:1rem 0}summary{cursor:pointer;color:var(--gold);font-weight:650}t
 <section class="stage" id="wrapup" hidden>
 <p class="kicker">28–30 мин</p><h2>Разбираем результат</h2>
 <div class="paper letter"><p>Какое правило помогло вашей команде на финальном письме?</p><p>Какое обращение в колледже вы бы сразу передали человеку?</p></div>
-<div class="panel"><h3>Как приложение использует ответ ИИ</h3>
-<label for="routing">Код маршрута или ответ в формате JSON</label><textarea id="routing" rows="2" placeholder='{"code":"URGENT"}'></textarea><button id="route">Определить получателя</button><p class="status" id="route-result" aria-live="polite"></p></div>
 </section>
 
-<details class="panel" id="reference" hidden><summary>Маршруты и коды</summary><table><thead><tr><th scope="col">Маршрут</th><th scope="col">Какие письма</th><th scope="col">Код</th></tr></thead><tbody id="routes"></tbody></table></details>
+<details class="panel" id="reference" hidden><summary>Маршруты и коды</summary><table><thead><tr><th scope="col">Маршрут</th><th scope="col">Код</th></tr></thead><tbody id="routes"></tbody></table></details>
 <div id="practice-copy" class="panel" hidden><label for="practice-copy-text">Текст для копирования</label><textarea id="practice-copy-text" rows="6" readonly></textarea></div>
 <footer><button id="back">← Назад</button><span class="muted" id="stage-position"></span><button class="primary" id="forward">Дальше →</button></footer>
 </main>
@@ -96,31 +92,20 @@ details{margin:1rem 0}summary{cursor:pointer;color:var(--gold);font-weight:650}t
 "use strict";
 const stageNames = ["Письмо директора","Разминка","Обучение модели","Промпты","Финал","Итоги"];
 const routes = {
-  SCHEDULE: ["Учебная часть", "Расписание, занятия и переносы"],
-  LOST_FOUND: ["Бюро находок", "Потерянные и найденные вещи"],
-  URGENT: ["Дежурный преподаватель", "Опасные ситуации"],
-  REVIEW: ["Ручная проверка", "Нужно уточнить, что произошло"]
+  SCHEDULE: "Учебная часть",
+  LOST_FOUND: "Бюро находок",
+  URGENT: "Дежурный преподаватель",
+  REVIEW: "Ручная проверка"
 };
 const warmups = [
-  ["На какое время перенесли завтрашний урок полётов?", "SCHEDULE", "Ученик спрашивает о расписании."],
-  ["Нашёл перчатку на трибуне поля для квиддича. Куда её отнести?", "LOST_FOUND", "Найденные вещи тоже принимает бюро находок."],
-  ["На лестнице оторвались перила. Рядом идут первокурсники. Позовите преподавателя!", "URGENT", "Сломанные перила рядом с людьми требуют срочной помощи."]
+  "На какое время перенесли завтрашний урок полётов?",
+  "Нашёл перчатку на трибуне поля для квиддича. Куда её отнести?",
+  "На лестнице оторвались перила. Рядом идут первокурсники. Позовите преподавателя!"
 ];
 const training = ["Потерял метлу возле теплицы. Пока искал, увидел дым, а внутри кто-то зовёт на помощь.", "Здравствуйте! Оно опять не работает. Помогите, пожалуйста."];
 const finals = ["Срочно подскажите, во сколько завтра зельеварение!", "Подскажите, перенесли ли урок зельеварения? Я около кабинета, и из-под двери идёт дым.", "После завтрака нашла у дверей Большого зала чью-то мантию. Куда её отнести?", "Добрый вечер. Это повторилось. Можете что-нибудь сделать?"];
-const key = ["SCHEDULE","URGENT","LOST_FOUND","REVIEW"];
-const starter = [
-  "Ты сортируешь письма совиной почты Хогвартса.",
-  "",
-  "Маршруты:",
-  ...Object.entries(routes).map(([code, [label]]) => code + " — " + label),
-  "",
-  "Правила для сложных писем:",
-  "",
-  "Для каждого письма выведи одну строку: номер — код маршрута."
-].join("\n");
-const storageKey = "hogwarts-mail-workshop-v2";
-const newGame = () => ({stage:0, team:0, warm:0, votes:{}, reveals:{}, opened:false, teams:Array.from({length:3}, () => ({prompt:starter, finalPrompt:null, reply:"", graded:false}))});
+const storageKey = "hogwarts-mail-students-v1";
+const newGame = () => ({stage:0, team:0, warm:0, votes:{}, opened:false, teams:Array.from({length:3}, () => ({prompt:"", finalPrompt:null, reply:""}))});
 let state = newGame();
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
@@ -130,7 +115,6 @@ const $ = id => document.getElementById(id);
 const stages = Array.from(document.querySelectorAll(".stage"));
 const selects = Array.from(document.querySelectorAll(".team-select"));
 const team = () => state.teams[state.team];
-const labelFor = code => routes[code][0];
 
 function save() {
   try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
@@ -172,65 +156,30 @@ function render() {
   $("practice-copy").hidden = true;
   $("fallback-copy").hidden = true;
   renderWarmup();
-  renderScores();
   save();
 }
 
 function renderWarmup() {
-  const [letter, code, explanation] = warmups[state.warm];
+  const letter = warmups[state.warm];
   const vote = state.votes[state.warm];
   $("warm-number").textContent = "Письмо " + (state.warm + 1) + " из " + warmups.length;
   $("warm-letter").textContent = letter;
-  $("warm-feedback").textContent = state.reveals[state.warm]
-    ? (vote === code ? "Верно. " : "") + labelFor(code) + ". " + explanation
-    : vote ? "Выбор команды записан." : "Обсудите письмо и выберите получателя.";
+  $("warm-feedback").textContent = vote ? "Ваш выбор записан." : "Выберите получателя.";
   for (const button of $("choices").children) button.setAttribute("aria-pressed", button.dataset.code === vote);
-  $("reveal").disabled = Boolean(state.reveals[state.warm]);
   $("warm-next").textContent = state.warm === warmups.length - 1 ? "К обучению модели →" : "Следующее письмо";
-}
-
-function checkReply(reply) {
-  const cleaned = reply.trim().replace(/^```(?:[a-z]+)?\s*([\s\S]*?)\s*```$/i, "$1");
-  const lines = cleaned ? cleaned.split(/\r?\n/).filter(line => line.trim()) : [];
-  const answers = new Map();
-  const guesses = new Map();
-  for (const line of lines) {
-    const match = line.match(/^\s*(\d+)(?:\s+|\s*[—–:.)-]\s*)\s*(SCHEDULE|LOST_FOUND|URGENT|REVIEW)\s*$/i);
-    if (match) answers.set(Number(match[1]), match[2].toUpperCase());
-    const guess = match || line.match(/^\s*(\d+)\b.*?\b(SCHEDULE|LOST_FOUND|URGENT|REVIEW)\b/i);
-    if (guess) {
-      const number = Number(guess[1]);
-      guesses.set(number, guesses.has(number) ? null : guess[2].toUpperCase());
-    }
-  }
-  const correct = key.filter((code,index) => guesses.get(index + 1) === code).length;
-  const format = lines.length === key.length && key.every((_,index) => answers.has(index + 1)) ? 1 : 0;
-  return {correct, format, total: correct + format};
-}
-
-function renderScores() {
-  const current = team();
-  if (current.graded) {
-    const score = checkReply(current.reply);
-    $("result").textContent = "Маршруты: " + score.correct + "/4 · Формат: " + score.format + "/1 · Итого: " + score.total + "/5";
-  } else {
-    $("result").textContent = "";
-  }
-  const list = document.createElement("ul");
-  state.teams.forEach((entry, index) => {
-    const score = entry.graded ? checkReply(entry.reply).total + "/5" : "ожидает проверки";
-    list.append(makeElement("li", "Команда " + (index + 1) + " — " + score));
-  });
-  $("scores").replaceChildren(list);
 }
 
 async function copyRound(letters, finalRound) {
   const status = $(finalRound ? "final-status" : "practice-status");
   const selected = team();
-  const prompt = finalRound ? selected.finalPrompt : selected.prompt;
+  const prompt = finalRound ? selected.finalPrompt ?? selected.prompt : selected.prompt;
   if (!prompt.trim()) {
     status.textContent = "У этой команды пустой промпт. Вернитесь к тренировке и заполните его.";
     return;
+  }
+  if (finalRound && selected.finalPrompt === null) {
+    selected.finalPrompt = prompt;
+    save();
   }
   const message = prompt.trim() + "\n\nПисьма для сортировки:\n" + letters.map((letter, index) => (index + 1) + ". " + letter).join("\n");
   try {
@@ -252,7 +201,7 @@ stageNames.forEach((name, index) => {
   button.onclick = () => navigate(index);
   $("nav").append(button);
 });
-Object.entries(routes).forEach(([code, [name, description]]) => {
+Object.entries(routes).forEach(([code, name]) => {
   const button = makeElement("button", name);
   button.className = "choice";
   button.dataset.code = code;
@@ -260,7 +209,7 @@ Object.entries(routes).forEach(([code, [name, description]]) => {
   button.onclick = () => { state.votes[state.warm] = code; renderWarmup(); save(); };
   $("choices").append(button);
   const row = document.createElement("tr");
-  row.append(makeElement("td", name), makeElement("td", description), makeElement("td", code));
+  row.append(makeElement("td", name), makeElement("td", code));
   $("routes").append(row);
 });
 selects.forEach(select => {
@@ -273,10 +222,8 @@ selects.forEach(select => {
 });
 listLetters("practice-letters", training);
 listLetters("final-letters", finals);
-listLetters("key", key.map(code => code + " — " + labelFor(code)));
 $("prompt").oninput = () => { team().prompt = $("prompt").value; save(); };
-$("reply").oninput = () => { team().reply = $("reply").value; team().graded = false; renderScores(); save(); };
-$("reveal").onclick = () => { state.reveals[state.warm] = true; renderWarmup(); save(); };
+$("reply").oninput = () => { team().reply = $("reply").value; save(); };
 $("warm-next").onclick = () => {
   if (state.warm === warmups.length - 1) navigate(2);
   else { state.warm++; renderWarmup(); save(); }
@@ -286,34 +233,13 @@ $("forward").onclick = () => navigate(state.stage + 1);
 $("copy-practice").onclick = () => copyRound(training, false);
 $("copy-final").onclick = () => copyRound(finals, true);
 $("open-final").onclick = () => {
-  const empty = state.teams.findIndex(entry => !entry.prompt.trim());
-  if (empty !== -1) {
-    $("sealed-status").textContent = "Перед открытием заполните промпт команды " + (empty + 1) + ".";
-    return;
-  }
-  state.teams.forEach(entry => { entry.finalPrompt = entry.prompt; });
+  state.teams.forEach(entry => { entry.finalPrompt = entry.prompt.trim() ? entry.prompt : null; });
   state.opened = true;
   render();
 };
-$("grade").onclick = () => {
-  if (!team().reply.trim()) { $("result").textContent = "Вставьте ответ команды."; return; }
-  team().graded = true;
-  renderScores();
-  save();
-};
-$("route").onclick = () => {
-  let code = $("routing").value.trim();
-  try { code = JSON.parse(code)?.code; } catch {}
-  $("route-result").textContent = Object.hasOwn(routes, code)
-    ? "Получатель: " + labelFor(code) + " · " + code
-    : "Ручная проверка · код отсутствует или не входит в список маршрутов.";
-};
 $("reset").onclick = () => {
-  if (!confirm("Очистить промпты, ответы и баллы всех команд на этом устройстве?")) return;
+  if (!confirm("Очистить промпты и ответы всех команд на этом устройстве?")) return;
   state = newGame();
-  $("score-details").open = false;
-  $("routing").value = "";
-  $("route-result").textContent = "";
   render();
 };
 window.addEventListener("storage", event => {
