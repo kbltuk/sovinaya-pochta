@@ -12,6 +12,15 @@ nav,.actions{display:flex;flex-wrap:wrap;gap:.5rem}nav{margin-bottom:1rem}button
 .panel,.paper{border:1px solid var(--line);border-radius:.9rem;padding:clamp(1rem,3vw,1.6rem);margin:0 0 1rem}.panel{background:var(--panel)}.paper{background:linear-gradient(125deg,#f9edd4,var(--paper));color:#35291d;border-color:#c0a16a;box-shadow:inset 0 0 0 5px #865d1414}.paper .kicker{color:#6a4d2d}.paper p:last-child{margin-bottom:0}.letter{font-size:clamp(1.15rem,2.4vw,1.55rem);line-height:1.45}.grid{display:grid;gap:1rem;grid-template-columns:1.5fr 1fr}.grid>.panel,.grid>.paper{margin:0}.choices{display:grid;gap:.5rem}.choice{text-align:left}.choice code{display:block;font-size:.8rem}
 details{margin:1rem 0}summary{cursor:pointer;color:var(--gold);font-weight:650}textarea{display:block;width:100%;resize:vertical;background:#181d1a;color:var(--ink);border:1px solid var(--line);border-radius:.5rem;padding:.75rem;font:inherit;margin:.35rem 0 .65rem}label{display:block;margin:.6rem 0 .2rem}ol{padding-left:1.5rem}li+li{margin-top:.55rem}table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border-bottom:1px solid var(--line);text-align:left;padding:.55rem .5rem;vertical-align:top}footer{margin-top:1.2rem}progress{width:100%;height:.6rem;accent-color:var(--gold);margin-bottom:1rem}.status{min-height:1.5em}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}.steps article{border-inline-start:2px solid var(--gold);padding-left:.8rem}[hidden]{display:none!important}
 @media(max-width:730px){.grid,.steps{grid-template-columns:1fr}main{padding-top:1rem}}
+
+.learning-flow{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.55rem;counter-reset:learning}
+.learning-flow>li{position:relative;margin:0;counter-increment:learning}
+.learning-flow>li::before{content:counter(learning);display:grid;place-items:center;width:1.8rem;height:1.8rem;border:1px solid var(--gold);border-radius:50%;color:var(--gold);margin-bottom:.55rem;font-weight:650}
+.learning-flow>li:not(:last-child)::after{content:"→";position:absolute;left:100%;top:1rem;width:1.55rem;text-align:center;color:var(--gold)}
+.learning-mail{margin:.75rem 0 .35rem;padding:.65rem .8rem;border-radius:.45rem;background:var(--paper);color:#35291d;font-family:Georgia,serif}
+.learning-tag{margin:.35rem 0 .85rem;color:var(--gold);font-size:.875rem}
+.learning-example{border-inline-start:2px solid var(--gold);padding-left:.8rem}
+@media(max-width:780px){.learning-flow{grid-template-columns:1fr}.learning-flow>li:not(:last-child)::after{content:"↓";left:1rem;top:100%;width:1rem}}
 </style>
 </head>
 <body>
@@ -39,14 +48,37 @@ details{margin:1rem 0}summary{cursor:pointer;color:var(--gold);font-weight:650}t
 </section>
 
 <section class="stage" id="learning" hidden>
-<p class="kicker">8–13 мин</p><h2>Как модель учится</h2>
-<div class="panel steps">
-<article><h3>Письма с метками</h3><p>Сотрудники отмечают правильный отдел для каждого старого письма.</p></article>
-<article><h3>Обучение</h3><p>Модель предсказывает метки. По ошибкам её внутренние настройки корректируются на множестве примеров.</p></article>
-<article><h3>Проверка</h3><p>Модели дают письма, которых она раньше не видела, и сверяют её ответы с правильными.</p></article>
-</div>
-
-<p>В игре команды дают уже обученному ГигаЧату промпт с правилами почты и форматом ответа.</p>
+<p class="kicker">8–13 мин</p><h2>Как модель учится сортировать письма</h2>
+<ol class="learning-flow" aria-label="Этапы обучения и проверки">
+  <li class="panel">
+    <h3>Размечаем примеры</h3>
+    <p>Почтальоны читают старые письма и отмечают правильный отдел.</p>
+    <blockquote class="learning-mail">«В какой аудитории завтра трансфигурация?»</blockquote>
+    <p class="learning-tag">Метка · Учебная часть</p>
+    <blockquote class="learning-mail">«Мой шарф остался в библиотеке. Его кто-нибудь видел?»</blockquote>
+    <p class="learning-tag">Метка · Бюро находок</p>
+  </li>
+  <li class="panel">
+    <h3>Обучаем модель</h3>
+    <p>Модель пробует предсказать отдел по тексту письма.</p>
+    <div class="learning-example">
+      <p><strong>Предсказание для письма о шарфе</strong><br>Учебная часть</p>
+      <p><strong>Правильная метка</strong><br>Бюро находок</p>
+    </div>
+    <p>По таким ошибкам модель меняет свои настройки. Этот процесс повторяется на многих примерах.</p>
+  </li>
+  <li class="panel">
+    <h3>Проверяем на новом письме</h3>
+    <p>Это письмо модель во время обучения ещё не видела.</p>
+    <blockquote class="learning-mail">«Где сегодня собирается кружок астрономии?»</blockquote>
+    <p>Какой отдел вы бы выбрали?</p>
+    <details>
+      <summary>Сверить учебный пример</summary>
+      <p>В этом примере модель выбрала учебную часть. Ответ совпал с меткой: ученик спрашивает, где пройдёт занятие.</p>
+    </details>
+  </li>
+</ol>
+<p>На следующем этапе вы напишете промпт для уже обученного ГигаЧата и проверите, как он следует вашей инструкции.</p>
 </section>
 
 <section class="stage" id="practice" hidden>
