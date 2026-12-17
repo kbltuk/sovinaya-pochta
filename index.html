@@ -54,6 +54,19 @@ details{margin:1rem 0}summary{cursor:pointer;color:var(--gold);font-weight:650}t
 <div class="grid">
 <div class="panel">
 <label for="team">Команда</label><select id="team" class="team-select"></select>
+<details id="prompt-template"><summary>Подсказка · шаблон промпта</summary>
+<label for="template-text">Скопируйте шаблон или напишите свой промпт с нуля</label>
+<textarea id="template-text" rows="8" readonly>Ты сортируешь письма совиной почты Хогвартса.
+
+Доступные маршруты и их коды:
+…
+
+Правила сортировки:
+…
+
+Формат ответа:
+…</textarea>
+</details>
 <label for="prompt">Промпт команды</label><textarea id="prompt" rows="10" spellcheck="false"></textarea>
 <div class="actions"><button class="primary" id="copy-practice">Скопировать промпт и письма</button><a class="button" href="https://giga.chat/" target="_blank" rel="noopener">Открыть ГигаЧат</a></div>
 <p class="status" id="practice-status" aria-live="polite"></p>
